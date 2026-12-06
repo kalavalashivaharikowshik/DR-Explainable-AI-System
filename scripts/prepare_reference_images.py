@@ -47,9 +47,10 @@ CREDITS = {
 
 
 def find_labels(root):
-    """Return {image name: grade} from every IDRiD grading CSV under root."""
-    labels = {}
-    for path in glob.glob(os.path.join(root, "**", "*.csv"), recursive=True):
+    """Return ({image name: grade}, [csv files seen], [headers that did not match])."""
+    labels, seen, unmatched = {}, [], []
+    for path in glob.glob(os.path.join(glob.escape(root), "**", "*.csv"), recursive=True):
+        seen.append(path)
         with open(path, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             if not reader.fieldnames:
@@ -58,19 +59,20 @@ def find_labels(root):
             name_col = fields.get("image name")
             grade_col = next((v for k, v in fields.items() if k.startswith("retinopathy grade")), None)
             if not (name_col and grade_col):
+                unmatched.append(f"{os.path.basename(path)}: {reader.fieldnames}")
                 continue
             for row in reader:
                 name = (row.get(name_col) or "").strip()
                 grade = (row.get(grade_col) or "").strip()
                 if name and grade.isdigit():
                     labels[name] = int(grade)
-    return labels
+    return labels, seen, unmatched
 
 
 def find_images(root):
     images = {}
     for ext in ("jpg", "jpeg", "png", "tif"):
-        for path in glob.glob(os.path.join(root, "**", f"*.{ext}"), recursive=True):
+        for path in glob.glob(os.path.join(glob.escape(root), "**", f"*.{ext}"), recursive=True):
             images[os.path.splitext(os.path.basename(path))[0]] = path
     return images
 
@@ -90,10 +92,24 @@ def main():
     parser.add_argument("--out", default=DEFAULT_OUT)
     args = parser.parse_args()
 
-    labels = find_labels(args.idrid)
-    images = find_images(args.idrid)
+    root = os.path.abspath(args.idrid)
+    if not os.path.isdir(root):
+        sys.exit(f"Folder not found: {root}\n"
+                 "Download 'B. Disease Grading' from https://doi.org/10.21227/H25W98, unzip it, "
+                 "and pass the unzipped folder with --idrid.")
+
+    labels, seen, unmatched = find_labels(root)
+    images = find_images(root)
+    print(f"Found {len(seen)} CSV file(s) and {len(images)} image(s) under {root}")
     if not labels:
-        sys.exit("No IDRiD grading CSV found (expected columns 'Image name' and 'Retinopathy grade').")
+        if not seen:
+            sys.exit("No CSV files found. Is this the unzipped 'B. Disease Grading' folder? "
+                     "(It should contain '1. Original Images' and '2. Groundtruths'.) "
+                     "If you only have the .zip file, extract it first.")
+        sys.exit("CSV files found, but none has the columns 'Image name' and 'Retinopathy grade':\n  "
+                 + "\n  ".join(unmatched))
+    if not images:
+        sys.exit("Grading CSVs found but no images. Make sure '1. Original Images' was extracted too.")
 
     by_grade = {g: [] for g in range(len(CLASS_NAMES))}
     for name, grade in sorted(labels.items()):
