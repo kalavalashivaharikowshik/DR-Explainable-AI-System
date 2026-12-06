@@ -268,7 +268,8 @@ html { scroll-behavior: smooth; }
 .explain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
 .explain-grid p { color: var(--muted); font-size: .9rem; }
 .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; font-size: .8rem !important; }
-.legend-row .legend { margin-right: .15rem; }
+.legend-row .legend { margin-right: .3rem; }
+.legend-row .key { white-space: nowrap; margin-right: .5rem; }
 
 .checks { list-style: none; padding: 0; margin: 0; }
 .checks li { padding: .45rem 0 .45rem 1.7rem; position: relative; color: #cbd5e1; }
