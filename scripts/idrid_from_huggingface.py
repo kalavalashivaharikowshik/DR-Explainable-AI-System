@@ -18,11 +18,19 @@ import re
 from datasets import load_dataset
 
 
+KEYWORDS = (("nodr", 0), ("mild", 1), ("moderate", 2), ("severe", 3), ("pro", 4))
+
+
 def grade_from_name(name: str) -> int:
+    """Map a label name such as 'a_noDR', 'e_proDR' or '0' to the 0-4 grade."""
     m = re.match(r"\s*(\d)", name)
-    if not m:
-        raise ValueError(f"Cannot read a grade from label name {name!r}")
-    return int(m.group(1))
+    if m:
+        return int(m.group(1))
+    key = re.sub(r"[^a-z]", "", name.lower())
+    for word, grade in KEYWORDS:
+        if word in key:
+            return grade
+    raise ValueError(f"Cannot read a grade from label name {name!r}")
 
 
 def main():
