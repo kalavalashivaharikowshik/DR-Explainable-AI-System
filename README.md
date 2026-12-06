@@ -164,12 +164,13 @@ python -m src.preprocessing.run_preprocessing --input dr_unified_v2 --output dat
 # 2. train (class-weighted loss, best checkpoint by quadratic weighted kappa)
 python -m src.models.classification.train --epochs 30
 
-# 3. evaluate on the test split (confusion matrix, per-class report, QWK)
-#    also saves models/trained/metrics.json, which the website's About page displays
-python -m src.models.classification.evaluate
-
-# 4. export the light-weight serving model (best_model.onnx + classifier head)
+# 3. export the light-weight serving model (best_model.onnx + classifier head)
 python scripts/export_onnx.py
+
+# 4. evaluate on the test split (confusion matrix, per-grade scores, QWK)
+#    uses ONNX Runtime by default (no PyTorch needed; --backend torch also works)
+#    and saves models/trained/metrics.json, which the website's About page displays
+python -m src.models.classification.evaluate --data-dir data/processed
 ```
 
 ## 📁 Project structure
