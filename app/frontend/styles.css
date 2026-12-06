@@ -127,6 +127,9 @@ select, input[type=email] {
 .ref-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; max-height: 360px; overflow-y: auto; }
 .ref-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: zoom-in; }
 .ref-grid p { grid-column: 1 / -1; }
+.credit { margin-top: .7rem; }
+.credit a { color: var(--muted); }
+.credit a:hover { color: var(--text); }
 
 /* ---------- hero / loading ---------- */
 .hero h2 { font-size: 1.4rem; }

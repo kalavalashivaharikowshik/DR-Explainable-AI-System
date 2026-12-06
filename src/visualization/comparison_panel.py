@@ -25,14 +25,22 @@ def reference_url(class_index: int, filename: str) -> str:
 
 
 def get_reference_images(prediction: str):
-    """One random example of the predicted grade and one of Proliferative DR (or None)."""
-    class_index = CLASS_NAMES.index(prediction)
+    """One example of the predicted grade plus one contrasting example (or None).
 
-    def pick(idx):
-        files = list_reference_images(idx)
-        return reference_url(idx, random.choice(files)) if files else None
+    The contrast is Proliferative DR, or No DR when the prediction itself is
+    Proliferative, so the two references never show the same grade twice.
+    """
+    class_index = CLASS_NAMES.index(prediction)
+    last = len(CLASS_NAMES) - 1
+    contrast_index = 0 if class_index == last else last
+
+    same_files = list_reference_images(class_index)
+    contrast_files = list_reference_images(contrast_index)
+    same = random.choice(same_files) if same_files else None
+    contrast = random.choice(contrast_files) if contrast_files else None
 
     return {
-        "same_class_example": pick(class_index),
-        "severe_example": pick(len(CLASS_NAMES) - 1),
+        "same_class_example": reference_url(class_index, same) if same else None,
+        "contrast_example": reference_url(contrast_index, contrast) if contrast else None,
+        "contrast_label": CLASS_NAMES[contrast_index],
     }

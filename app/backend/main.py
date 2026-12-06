@@ -82,6 +82,17 @@ def health():
             "backend": backend}
 
 
+def _reference_credit():
+    """Attribution for the reference images (required by their licence), from CREDITS.json."""
+    path = os.path.join(config.REFERENCE_DIR, "CREDITS.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return {"text": str(data.get("text", "")), "url": str(data.get("url", ""))}
+    except (OSError, ValueError):
+        return None
+
+
 @app.get("/api/config")
 def frontend_config():
     return {
@@ -91,6 +102,7 @@ def frontend_config():
         "max_upload_mb": config.MAX_UPLOAD_MB,
         "result_ttl_hours": config.RESULT_TTL_HOURS,
         "reference_counts": [len(list_reference_images(i)) for i in range(config.NUM_CLASSES)],
+        "reference_credit": _reference_credit(),
     }
 
 

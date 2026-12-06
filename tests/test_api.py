@@ -166,3 +166,29 @@ def test_about_page_and_metrics(client, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "METRICS_PATH", str(path))
     data = client.get("/api/metrics").json()
     assert data["published"] is True and data["qwk"] == 0.85
+
+
+def test_reference_credit_and_images(tmp_path, monkeypatch):
+    import json
+
+    from src.config import config
+    import src.visualization.comparison_panel as cp
+    import app.backend.main as main
+
+    ref = tmp_path / "refs"
+    for g in range(5):
+        (ref / str(g)).mkdir(parents=True)
+        cv2.imwrite(str(ref / str(g) / f"IDRiD_{g}.jpg"), synthetic_fundus(size=300, seed=g))
+    (ref / "CREDITS.json").write_text(json.dumps({"text": "Reference images: IDRiD", "url": "https://idrid.grand-challenge.org/"}))
+    monkeypatch.setattr(config, "REFERENCE_DIR", str(ref))
+    monkeypatch.setattr(cp, "REFERENCE_DIR", str(ref))
+    monkeypatch.setattr(main, "get_predictor", lambda: FakePredictor())
+    monkeypatch.setattr(main.pipeline, "get_predictor", lambda: FakePredictor())
+
+    with TestClient(main.app) as c:
+        cfg = c.get("/api/config").json()
+        assert cfg["reference_counts"] == [1, 1, 1, 1, 1]
+        assert cfg["reference_credit"]["text"] == "Reference images: IDRiD"
+        urls = c.get("/api/reference/2").json()["images"]
+        assert c.get(urls[0]).status_code == 200
+        assert c.get("/api/reference/2/CREDITS.json").status_code == 404

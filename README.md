@@ -145,13 +145,21 @@ All settings are environment variables (see `src/config/config.py`):
 | `DR_RESULTS_DIR` | `outputs/results` | Where analysis images and reports are written |
 | `DR_RESULT_TTL_HOURS` | `24` | Results are deleted after this many hours |
 | `DR_MAX_UPLOAD_MB` | `15` | Maximum upload size |
-| `DR_REFERENCE_DIR` | `data/reference_images` | Optional labelled examples `0/ … 4/` |
+| `DR_REFERENCE_DIR` | `app/reference_images` | Labelled reference examples `0/ … 4/` |
 | `SMTP_USER`, `SMTP_PASSWORD` | – | Enable email delivery (never commit these) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SENDER` | Gmail SSL | Other SMTP servers |
 
-**Reference library (optional):** put a few labelled images in
-`data/reference_images/0` (No DR) … `data/reference_images/4` (Proliferative) to enable the
-sidebar library and the comparison panel. Only use images whose licence allows redistribution.
+**Reference library:** the sidebar library and comparison panel use labelled examples from the
+[IDRiD dataset](https://idrid.grand-challenge.org/) (Porwal et al., 2018,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), which may be published with credit.
+Download *B. Disease Grading* from IEEE DataPort, unzip it, then:
+
+```bash
+python scripts/prepare_reference_images.py --idrid "path/to/B. Disease Grading"
+git add app/reference_images && git commit -m "Add IDRiD reference images" && git push
+```
+
+Do not use APTOS, EyePACS or Messidor images for this folder: their licences forbid redistribution.
 
 ## 🏋 Training your own model
 
@@ -195,7 +203,7 @@ DR-Explainable-AI-System
 │   └── utils/                     ids, cleanup, logging, metrics
 ├── models/trained/                best_model.pth (PyTorch) + best_model.onnx (serving), Git LFS
 ├── tests/                         pytest suite (API, security, preprocessing, explainability)
-├── scripts/                       export_onnx.py, fetch_model.py, smoke_test.py
+├── scripts/                       export_onnx.py, fetch_model.py, smoke_test.py, prepare_reference_images.py
 ├── Dockerfile                     light ONNX Runtime image (~350 MB RAM)
 ├── render.yaml                    Render free-tier blueprint
 └── .github/workflows/             CI and deployment

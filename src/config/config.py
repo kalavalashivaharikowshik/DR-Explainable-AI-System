@@ -45,7 +45,9 @@ DISPLAY_SIZE = _env_int("DR_DISPLAY_SIZE", 512)
 # Storage
 # ------------------------------------------------------------------
 RESULTS_DIR = _env_path("DR_RESULTS_DIR", "outputs/results")
-REFERENCE_DIR = _env_path("DR_REFERENCE_DIR", "data/reference_images")
+# labelled example images shown in the reference panel; must have a licence that allows
+# publishing (built from IDRiD, CC BY 4.0, by scripts/prepare_reference_images.py)
+REFERENCE_DIR = _env_path("DR_REFERENCE_DIR", "app/reference_images")
 FRONTEND_DIR = os.path.join(PROJECT_ROOT, "app", "frontend")
 
 # Analysis results (images + PDF) are deleted after this many hours

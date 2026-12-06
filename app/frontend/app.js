@@ -332,16 +332,28 @@ function renderBars(container, rows) {
   }));
 }
 
+function showCredit(node) {
+  const credit = state.config && state.config.reference_credit;
+  const total = state.config ? state.config.reference_counts.reduce((a, b) => a + b, 0) : 0;
+  if (!credit || !credit.text || total === 0) { node.hidden = true; return; }
+  const safeUrl = /^https:\/\//.test(credit.url) ? credit.url : null;
+  node.replaceChildren(safeUrl
+    ? el("a", { href: safeUrl, target: "_blank", rel: "noopener", textContent: credit.text })
+    : credit.text);
+  node.hidden = false;
+}
+
 function renderComparison(d) {
   const figure = (src, caption) => src
     ? el("figure", {}, el("img", { src, alt: caption, loading: "lazy", onclick: () => openLightbox(src, caption) }), el("figcaption", { textContent: caption }))
-    : el("figure", {}, el("div", { class: "placeholder", textContent: "No reference image available. Add examples to data/reference_images/<grade>/" }), el("figcaption", { textContent: caption }));
+    : el("figure", {}, el("div", { class: "placeholder", textContent: "No reference image available for this grade yet." }), el("figcaption", { textContent: caption }));
 
   $("comparison").replaceChildren(
     figure(d.images.original, "Your image"),
     figure(d.references.same_class_example, `Reference: ${d.prediction}`),
-    figure(d.references.severe_example, "Reference: Proliferative DR"),
+    figure(d.references.contrast_example, `Reference: ${d.references.contrast_label}`),
   );
+  showCredit($("compareCredit"));
 }
 
 /* ------------------------------------------------------------------ */
@@ -391,9 +403,10 @@ function buildReferenceTabs() {
     onclick: () => loadReference(i),
   })));
   const total = state.config.reference_counts.reduce((a, b) => a + b, 0);
+  showCredit($("refCredit"));
   if (total === 0) {
     $("referenceImages").replaceChildren(el("p", { class: "muted small",
-      textContent: "No reference images installed. Add labelled examples to data/reference_images/0 … 4 to enable this library and the comparison panel." }));
+      textContent: "No reference images installed yet. Run scripts/prepare_reference_images.py with the IDRiD dataset to add labelled examples." }));
   } else {
     loadReference(0);
   }
