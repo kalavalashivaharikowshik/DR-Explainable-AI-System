@@ -103,6 +103,13 @@ def main():
         expected = 200 if config.get("email_enabled") else 503
         check("email endpoint behaves as configured", status in (expected, 429, 502), f"HTTP {status}")
 
+    page = np.full((800, 600, 3), 255, np.uint8)
+    for y in range(60, 760, 28):
+        cv2.line(page, (50, y), (550, y), (40, 40, 40), 3)
+    data, headers = multipart("document.jpg", cv2.imencode(".jpg", page)[1].tobytes())
+    status, _, body = request("/api/analyze", data, headers)
+    check("refuses non-retina images", status == 422 and b"not_fundus" in body, f"HTTP {status}")
+
     data, headers = multipart("notes.jpg", b"this is not an image")
     status, _, _ = request("/api/analyze", data, headers)
     check("rejects non-image upload", status == 400, f"HTTP {status}")

@@ -48,6 +48,7 @@ explanations so a reviewer can judge whether the model's reasoning is plausible.
 | | Feature | What it shows |
 |---|---|---|
 | 🎯 | **DR grading** | No DR · Mild · Moderate · Severe · Proliferative, with per-grade probabilities |
+| 🛡️ | **Retina-photo check** | Refuses selfies, documents and screenshots instead of giving them a meaningless grade |
 | 🔥 | **Grad-CAM attention** | Regions that pushed the model towards the predicted grade |
 | 🧩 | **Layered evidence map** | Attention + bright (exudate-like) and dark (haemorrhage/microaneurysm-like) lesion candidates + optic disc |
 | ✅ | **Focus consistency** | Share of the model's high-attention area that lies on lesion candidates |
@@ -75,6 +76,9 @@ Upload ─► Preprocess ─► EfficientNet-B3 ─► Grad-CAM (one pass) ─�
 * **Same preprocessing as training.** Uploads go through the exact crop → scale to 1024 px → CLAHE →
   Ben Graham → 300 × 300 pipeline used to build the training set (`src/preprocessing/resize_normalize.py`).
   Already-preprocessed images are detected automatically (or chosen manually in the UI).
+* **Retina-photo check first.** A rule-based check (round field of view on a dark border, red-orange
+  retina colour, or the neutral look of a preprocessed image) refuses non-fundus uploads, with an
+  "analyze anyway" option for unusual genuine photos (`src/quality_assessment/fundus_validator.py`).
 * **One model pass.** Prediction and Grad-CAM come from a single forward/backward pass; every
   explanation reuses the same raw attention map, so all panels are consistent with each other.
 * **Light serving.** The web server runs the exported ONNX model; Grad-CAM is computed exactly from

@@ -192,3 +192,19 @@ def test_reference_credit_and_images(tmp_path, monkeypatch):
         urls = c.get("/api/reference/2").json()["images"]
         assert c.get(urls[0]).status_code == 200
         assert c.get("/api/reference/2/CREDITS.json").status_code == 404
+
+
+def test_non_fundus_upload_is_refused_but_can_be_overridden(client):
+    import numpy as np
+
+    selfie_like = np.full((600, 800, 3), (200, 190, 170), np.uint8)
+    cv2.ellipse(selfie_like, (400, 300), (140, 190), 0, 0, 360, (120, 150, 210), -1)
+    data = jpeg_bytes(selfie_like)
+
+    r = client.post("/api/analyze", files={"file": ("me.jpg", data)})
+    assert r.status_code == 422
+    assert r.json()["detail"]["code"] == "not_fundus"
+    assert "fundus" in r.json()["detail"]["message"]
+
+    forced = client.post("/api/analyze", files={"file": ("me.jpg", data)}, data={"skip_fundus_check": "true"})
+    assert forced.status_code == 200 and forced.json()["fundus_check_passed"] is False

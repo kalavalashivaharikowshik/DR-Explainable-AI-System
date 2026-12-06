@@ -78,6 +78,17 @@
       <p class="muted small">Want the details? Read <a href="/about">about the model, results and methods</a>.</p>
     </div>
 
+    <div id="notFundus" class="panel not-fundus" role="alert" hidden>
+      <h2>⚠ This doesn't look like a retina photo</h2>
+      <p id="notFundusMsg"></p>
+      <p class="muted small">The model only knows retinal fundus images. Other pictures (people, documents,
+        screenshots) would still get a DR grade, and that grade would be meaningless, so they are not analyzed.</p>
+      <div class="btn-row">
+        <button class="primary" type="button" id="chooseAnother">Choose another image</button>
+        <button class="ghost" type="button" id="forceAnalyze">It is a fundus photo, analyze anyway</button>
+      </div>
+    </div>
+
     <div id="loading" class="panel loading" hidden>
       <div class="spinner" aria-hidden="true"></div>
       <h2>Analyzing retina…</h2>

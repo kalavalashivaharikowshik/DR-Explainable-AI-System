@@ -19,6 +19,7 @@ from src.explainability.region_importance_map import compute_region_importance, 
 from src.explainability.saliency_evolution import compute_attention_spread, generate_saliency_evolution
 from src.inference.predict import get_predictor
 from src.preprocessing.resize_normalize import prepare_image
+from src.quality_assessment.fundus_validator import check_fundus
 from src.quality_assessment.retinal_quality_overlay import assess_quality, generate_quality_overlay
 from src.reporting.encrypt_pdf import encrypt_pdf
 from src.reporting.generate_pdf import generate_pdf_report
@@ -41,6 +42,10 @@ MAPS = {
 
 class InvalidImage(ValueError):
     pass
+
+
+class NotFundusImage(InvalidImage):
+    """The upload does not look like a retinal fundus photograph."""
 
 
 MAX_PIXELS = 50_000_000     # refuse decompression bombs before decoding
@@ -69,7 +74,7 @@ def decode_image(data: bytes) -> np.ndarray:
 
 
 def run_full_analysis(image, already_preprocessed=None, results_dir: str = RESULTS_DIR,
-                      predictor=None, include_report: bool = True):
+                      predictor=None, include_report: bool = True, check_fundus_image: bool = True):
     """image: path, raw bytes or a BGR numpy array. Returns a JSON-serialisable dict."""
     if isinstance(image, (bytes, bytearray)):
         img = decode_image(bytes(image))
@@ -79,6 +84,13 @@ def run_full_analysis(image, already_preprocessed=None, results_dir: str = RESUL
             raise InvalidImage(f"Could not read image: {image}")
     else:
         img = image
+
+    # ---------------- is this a retina photo at all? ----------------
+    fundus_check = check_fundus(img)
+    if check_fundus_image and not fundus_check.is_fundus:
+        raise NotFundusImage(
+            "This doesn't look like a retinal fundus photograph "
+            f"({fundus_check.reason}). Please upload a colour fundus image of the retina.")
 
     result_id = new_result_id()
     out_dir = os.path.join(results_dir, result_id)
@@ -127,6 +139,7 @@ def run_full_analysis(image, already_preprocessed=None, results_dir: str = RESUL
         "probabilities": pred["probabilities"],
         "confidence": max(pred["probabilities"]),
         "already_preprocessed": prep.already_preprocessed,
+        "fundus_check_passed": fundus_check.is_fundus,
         "consistency_score": consistency_score,
         "consistency_label": consistency_label,
         "attention_spread": spread_fraction,

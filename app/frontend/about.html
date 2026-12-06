@@ -239,6 +239,8 @@
     <h2>Limitations</h2>
     <div class="panel">
       <ul class="plain">
+        <li>The retina-photo check is rule-based, not a trained detector: it reliably refuses people,
+          documents and screenshots, but an unusual image (for example an orange disc on black) could pass it.</li>
         <li>Lesion markers come from classical image processing, not a trained lesion-segmentation
           model. Faint lesions can be missed and reflections flagged.</li>
         <li>Retinal zones assume a macula-centred photograph, the standard screening view.</li>

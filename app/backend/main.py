@@ -126,7 +126,8 @@ def _parse_preprocessed_flag(value):
 
 
 @app.post("/api/analyze")
-def analyze(file: UploadFile = File(...), preprocessed: str = Form("auto")):
+def analyze(file: UploadFile = File(...), preprocessed: str = Form("auto"),
+            skip_fundus_check: bool = Form(False)):
     # NOTE: plain `def` -> FastAPI runs it in a worker thread, so a slow analysis
     # never blocks other requests.
     name = os.path.basename(file.filename or "")
@@ -147,7 +148,10 @@ def analyze(file: UploadFile = File(...), preprocessed: str = Form("auto")):
 
     try:
         # the upload is processed in memory; the original file is never written to disk
-        return pipeline.run_full_analysis(data, already_preprocessed=flag, results_dir=config.RESULTS_DIR)
+        return pipeline.run_full_analysis(data, already_preprocessed=flag, results_dir=config.RESULTS_DIR,
+                                          check_fundus_image=not skip_fundus_check)
+    except pipeline.NotFundusImage as e:
+        raise HTTPException(422, {"code": "not_fundus", "message": str(e)})
     except pipeline.InvalidImage as e:
         raise HTTPException(400, str(e))
     except ModelNotAvailable as e:

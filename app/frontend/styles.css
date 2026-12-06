@@ -294,3 +294,7 @@ html { scroll-behavior: smooth; }
 .external { margin-top: 1.6rem; }
 .external-title { font-size: 1.05rem; margin: 0 0 .2rem; }
 .external .facts { margin-top: .6rem; margin-bottom: 1rem; }
+
+/* ---------- not a fundus image ---------- */
+.not-fundus { border-color: #f59e0b88; }
+.not-fundus h2 { color: #fcd34d; }

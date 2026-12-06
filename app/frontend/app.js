@@ -112,8 +112,11 @@ async function api(url, options = {}) {
   let data = null;
   try { data = await response.json(); } catch { /* not JSON */ }
   if (!response.ok) {
-    const detail = data && (typeof data.detail === "string" ? data.detail : null);
-    throw new Error(detail || `Request failed (HTTP ${response.status}).`);
+    const d = data && data.detail;
+    const message = typeof d === "string" ? d : (d && typeof d.message === "string" ? d.message : null);
+    const err = new Error(message || `Request failed (HTTP ${response.status}).`);
+    err.code = d && typeof d === "object" ? d.code : undefined;
+    throw err;
   }
   return data;
 }
@@ -184,7 +187,9 @@ function setupUpload() {
   ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove("drag"); }));
   zone.addEventListener("drop", (e) => selectFile(e.dataTransfer.files[0]));
 
-  $("analyzeBtn").addEventListener("click", analyze);
+  $("analyzeBtn").addEventListener("click", () => analyze(false));
+  $("forceAnalyze").addEventListener("click", () => analyze(true));
+  $("chooseAnother").addEventListener("click", () => $("imageInput").click());
   $("copyPwd").addEventListener("click", copyPassword);
   $("emailForm").addEventListener("submit", sendEmail);
 }
@@ -201,6 +206,8 @@ function selectFile(file) {
     return;
   }
   state.file = file;
+  $("notFundus").hidden = true;
+  if (!state.result) $("emptyState").hidden = false;
   const preview = $("previewImg");
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.src = URL.createObjectURL(file);
@@ -212,8 +219,9 @@ function selectFile(file) {
 const LOADING_STEPS = ["Preprocessing image", "Running EfficientNet-B3", "Computing Grad-CAM attention",
   "Detecting lesion candidates", "Assessing image quality", "Writing encrypted report"];
 
-async function analyze() {
+async function analyze(force = false) {
   if (!state.file) { toast("Please choose an image first."); return; }
+  $("notFundus").hidden = true;
 
   const btn = $("analyzeBtn");
   btn.disabled = true;
@@ -231,15 +239,22 @@ async function analyze() {
   const form = new FormData();
   form.append("file", state.file);
   form.append("preprocessed", $("preprocessed").value);
+  if (force === true) form.append("skip_fundus_check", "true");
 
   try {
     const data = await api("/api/analyze", { method: "POST", body: form });
     state.result = data;
     renderResults(data);
   } catch (e) {
-    toast(e.message);
-    $("emptyState").hidden = state.result != null;
-    if (state.result) $("results").hidden = false;
+    if (e.code === "not_fundus") {
+      $("notFundusMsg").textContent = e.message;
+      $("notFundus").hidden = false;
+      $("emptyState").hidden = true;
+    } else {
+      toast(e.message);
+      $("emptyState").hidden = state.result != null;
+      if (state.result) $("results").hidden = false;
+    }
   } finally {
     clearInterval(timer);
     $("loading").hidden = true;
@@ -271,6 +286,7 @@ function renderResults(d) {
   );
 
   const warnings = [];
+  if (d.fundus_check_passed === false) warnings.push("This image did not pass the retina-photo check, so this grade may be meaningless.");
   if (d.confidence < 0.6) warnings.push("Low model confidence: the grade is uncertain between neighbouring levels.");
   if (q.label === "Poor") warnings.push("Poor image quality: consider retaking the photograph.");
   $("lowConfidence").textContent = warnings.join(" ");
