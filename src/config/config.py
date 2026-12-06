@@ -45,9 +45,30 @@ DISPLAY_SIZE = _env_int("DR_DISPLAY_SIZE", 512)
 # Storage
 # ------------------------------------------------------------------
 RESULTS_DIR = _env_path("DR_RESULTS_DIR", "outputs/results")
-# labelled example images shown in the reference panel; must have a licence that allows
-# publishing (built from IDRiD, CC BY 4.0, by scripts/prepare_reference_images.py)
-REFERENCE_DIR = _env_path("DR_REFERENCE_DIR", "app/reference_images")
+# Labelled example images for the reference panel.
+#  * app/reference_images  - published with the app; must have a licence that allows it
+#    (built from IDRiD, CC BY 4.0, by scripts/prepare_reference_images.py)
+#  * data/reference_images - private local copy (git-ignored, never deployed); used
+#    automatically when the published folder is empty, e.g. your own APTOS samples
+PUBLISHED_REFERENCE_DIR = os.path.join(PROJECT_ROOT, "app", "reference_images")
+LOCAL_REFERENCE_DIR = os.path.join(PROJECT_ROOT, "data", "reference_images")
+
+
+def _has_reference_images(folder: str) -> bool:
+    return any(
+        os.path.isdir(os.path.join(folder, str(i))) and any(
+            os.path.splitext(f)[1].lower() in {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
+            for f in os.listdir(os.path.join(folder, str(i))))
+        for i in range(5)
+    ) if os.path.isdir(folder) else False
+
+
+if os.environ.get("DR_REFERENCE_DIR"):
+    REFERENCE_DIR = _env_path("DR_REFERENCE_DIR", "app/reference_images")
+elif not _has_reference_images(PUBLISHED_REFERENCE_DIR) and _has_reference_images(LOCAL_REFERENCE_DIR):
+    REFERENCE_DIR = LOCAL_REFERENCE_DIR
+else:
+    REFERENCE_DIR = PUBLISHED_REFERENCE_DIR
 FRONTEND_DIR = os.path.join(PROJECT_ROOT, "app", "frontend")
 
 # Analysis results (images + PDF) are deleted after this many hours
