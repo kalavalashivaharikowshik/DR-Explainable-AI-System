@@ -15,9 +15,30 @@ from src.preprocessing.clahe_enhancement import apply_clahe
 from src.preprocessing.crop_black_borders import crop_black_borders, field_of_view_mask
 
 
-def preprocess_for_training(img: np.ndarray, size: int) -> np.ndarray:
-    """crop -> CLAHE -> Ben Graham -> resize  (what the model was trained on)."""
+def normalize_scale(img: np.ndarray, source_size: int) -> np.ndarray:
+    """Resize so the longest side equals source_size (shrinks or enlarges)."""
+    if not source_size:
+        return img
+    h, w = img.shape[:2]
+    if max(h, w) == source_size:
+        return img
+    scale = source_size / max(h, w)
+    interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
+    return cv2.resize(img, (max(1, round(w * scale)), max(1, round(h * scale))), interpolation=interp)
+
+
+def preprocess_for_training(img: np.ndarray, size: int, source_size: int = None) -> np.ndarray:
+    """crop -> scale to source_size -> CLAHE -> Ben Graham -> resize (what the model was trained on).
+
+    source_size defaults to config.SOURCE_SIZE (1024): the training images were
+    ~1024 px after cropping, so for them this step changes nothing, while photos
+    from other cameras (e.g. 4288 px) are brought to the same scale.
+    """
+    if source_size is None:
+        from src.config.config import SOURCE_SIZE
+        source_size = SOURCE_SIZE
     img = crop_black_borders(img)
+    img = normalize_scale(img, source_size)
     img = apply_clahe(img)
     img = ben_graham_preprocess(img)
     # INTER_LINEAR (OpenCV default) - the interpolation the training set was built with
@@ -100,8 +121,10 @@ def prepare_image(img: np.ndarray, model_size: int, display_size: int,
         enhanced = square
         fov_mask = textured_fov_mask(square)
     else:
-        cropped = crop_black_borders(img)
-        model_input = preprocess_for_training(img, model_size)
+        from src.config.config import SOURCE_SIZE
+
+        cropped = normalize_scale(crop_black_borders(img), SOURCE_SIZE)
+        model_input = preprocess_for_training(img, model_size, SOURCE_SIZE)
         display = cv2.resize(cropped, (display_size, display_size), interpolation=cv2.INTER_AREA)
         enhanced = cv2.resize(ben_graham_preprocess(apply_clahe(cropped)),
                               (display_size, display_size), interpolation=cv2.INTER_AREA)

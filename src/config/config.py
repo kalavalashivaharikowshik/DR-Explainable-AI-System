@@ -38,6 +38,12 @@ MODEL_INPUT_SIZE = 300
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
+# Scale normalisation: the cropped retina is resized to this longest side before CLAHE
+# and Ben Graham filtering. The training images were ~1024 px after cropping (median
+# of 400 sampled), and Ben Graham uses a fixed 10 px blur, so every image must be at
+# this scale for the model to see what it was trained on.
+SOURCE_SIZE = _env_int("DR_SOURCE_SIZE", 1024)
+
 # Size of the images shown in the dashboard / PDF report
 DISPLAY_SIZE = _env_int("DR_DISPLAY_SIZE", 512)
 

@@ -40,3 +40,18 @@ def test_prepare_image_shapes(raw_image):
 
 def test_prepare_image_respects_override(raw_image):
     assert prepare_image(raw_image, 300, 512, already_preprocessed=True).already_preprocessed is True
+
+
+def test_scale_normalisation_makes_model_input_resolution_independent(raw_image):
+    import cv2
+
+    from src.preprocessing.resize_normalize import normalize_scale, preprocess_for_training
+
+    assert max(normalize_scale(raw_image, 1024).shape[:2]) == 1024
+    big = cv2.resize(raw_image, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+    small = preprocess_for_training(raw_image, 300, 1024).astype(float)
+    large = preprocess_for_training(big, 300, 1024).astype(float)
+    no_norm_small = preprocess_for_training(raw_image, 300, 0).astype(float)
+    no_norm_large = preprocess_for_training(big, 300, 0).astype(float)
+    # the same photo at 4x resolution gives a much closer model input with normalisation
+    assert np.abs(small - large).mean() < 0.7 * np.abs(no_norm_small - no_norm_large).mean()
