@@ -61,6 +61,7 @@ function render(m) {
         style: `--a:${(v / max).toFixed(3)}`,
       }))))));
 
+  const external = m.external && m.external.full_resolution ? renderExternal(m.external) : null;
   body.replaceChildren(
     facts,
     el("p", { class: "muted small", textContent:
@@ -68,7 +69,36 @@ function render(m) {
       "Referable DR means Moderate or worse, the usual threshold for referring to a specialist." }),
     el("div", { class: "two-col" },
       el("div", { class: "panel table-wrap" }, el("h3", { textContent: "Per-grade performance" }), perClass),
-      el("div", { class: "panel table-wrap" }, el("h3", { textContent: "Confusion matrix" }), matrix)));
+      el("div", { class: "panel table-wrap" }, el("h3", { textContent: "Confusion matrix" }), matrix)),
+    external);
+}
+
+function renderExternal(x) {
+  const r = x.full_resolution;
+  const row = (label, v) => el("tr", {},
+    el("td", { textContent: label }),
+    el("td", { textContent: pct(v.accuracy) }),
+    el("td", { textContent: v.qwk.toFixed(3) }),
+    el("td", { textContent: pct(v.sensitivity) }),
+    el("td", { textContent: pct(v.specificity) }));
+  const rows = [row("Full-size camera photos", x.full_resolution)];
+  if (x.small_upload) rows.push(row("Small 512 px uploads", x.small_upload));
+  if (x.previous_full_resolution) rows.push(row("Full-size photos, before the scale fix", x.previous_full_resolution));
+  return el("div", { class: "external" },
+    el("h3", { class: "external-title", textContent: "External validation: IDRiD (different clinic and camera)" }),
+    el("ul", { class: "facts" },
+      stat(pct(r.accuracy), "accuracy"),
+      stat(r.qwk.toFixed(3), "quadratic weighted kappa"),
+      stat(pct(r.sensitivity), "sensitivity, referable DR"),
+      stat(pct(r.specificity), "specificity, referable DR")),
+    el("div", { class: "panel table-wrap" },
+      el("table", { class: "grade-table" },
+        el("thead", {}, el("tr", {}, ...["Input", "Accuracy", "QWK", "Sensitivity", "Specificity"].map((h) => el("th", { textContent: h })))),
+        el("tbody", {}, ...rows))),
+    el("p", { class: "muted small", textContent:
+      "All 516 graded images of the Indian Diabetic Retinopathy Image Dataset (Porwal et al., 2018, CC BY 4.0), " +
+      "which the model never saw in training. Lower than the in-distribution test set, as expected under domain shift; " +
+      "the model mostly under-grades Severe and Proliferative cases as Moderate." }));
 }
 
 fetch("/api/metrics")

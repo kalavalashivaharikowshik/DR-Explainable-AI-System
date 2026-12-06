@@ -23,6 +23,7 @@ and whether the photograph is good enough to trust. Results can be exported as a
 - [Why](#-why)
 - [Features](#-features)
 - [How it works](#-how-it-works)
+- [Results](#-results)
 - [Quick start](#-quick-start)
 - [Deploy for free on Render](#-deploy-for-free-on-render)
 - [Configuration](#-configuration)
@@ -71,8 +72,8 @@ Upload ─► Preprocess ─► EfficientNet-B3 ─► Grad-CAM (one pass) ─�
                                                                  └─► Image quality ─► Encrypted PDF report
 ```
 
-* **Same preprocessing as training.** Uploads go through the exact crop → CLAHE → Ben Graham
-  → 300 × 300 pipeline used to build the training set (`src/preprocessing/resize_normalize.py`).
+* **Same preprocessing as training.** Uploads go through the exact crop → scale to 1024 px → CLAHE →
+  Ben Graham → 300 × 300 pipeline used to build the training set (`src/preprocessing/resize_normalize.py`).
   Already-preprocessed images are detected automatically (or chosen manually in the UI).
 * **One model pass.** Prediction and Grad-CAM come from a single forward/backward pass; every
   explanation reuses the same raw attention map, so all panels are consistent with each other.
@@ -80,6 +81,18 @@ Upload ─► Preprocess ─► EfficientNet-B3 ─► Grad-CAM (one pass) ─�
   the last feature map and classifier weights, so no PyTorch is needed in production.
 * **Model:** EfficientNet-B3 (ImageNet initialisation) fine-tuned on a unified APTOS, EyePACS and
   Messidor dataset.
+
+## 📊 Results
+
+| Test set | Images | Accuracy | QWK | Referable DR sensitivity / specificity |
+|---|---|---|---|---|
+| Held-out test split (APTOS, EyePACS, Messidor) | 9,260 | 86.5% | 0.783 | 75.1% / 97.0% |
+| **External: IDRiD** (different clinic and camera, never seen in training) | 516 | 64.1% | 0.758 | 95.0% / 78.8% |
+
+Referable DR = Moderate or worse. Uploads are scaled to the training scale (1024 px retina) before
+preprocessing, which raised external accuracy from 40.9% to 64.1% on full-size camera photos.
+The main weakness is under-grading Severe and Proliferative cases as Moderate on unfamiliar cameras.
+Reproduce with `python -m src.models.classification.evaluate` and `python scripts/external_validation.py`.
 
 ## 🚀 Quick start
 

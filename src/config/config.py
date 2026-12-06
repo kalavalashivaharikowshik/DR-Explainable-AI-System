@@ -29,6 +29,8 @@ MODEL_PATH = _env_path("DR_MODEL_PATH", "models/trained/best_model.pth")
 ONNX_MODEL_PATH = _env_path("DR_ONNX_MODEL_PATH", "models/trained/best_model.onnx")
 # written by src/models/classification/evaluate.py, displayed on the About page
 METRICS_PATH = _env_path("DR_METRICS_PATH", "models/trained/metrics.json")
+# written by scripts/external_validation.py (IDRiD), also displayed on the About page
+EXTERNAL_METRICS_PATH = _env_path("DR_EXTERNAL_METRICS_PATH", "models/trained/external_validation.json")
 MODEL_NAME = "EfficientNet-B3"
 CLASS_NAMES = ["No DR", "Mild", "Moderate", "Severe", "Proliferative"]
 NUM_CLASSES = len(CLASS_NAMES)

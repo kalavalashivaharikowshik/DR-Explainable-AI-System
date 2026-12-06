@@ -67,9 +67,15 @@ def metrics():
         return {"published": False}
     try:
         with open(config.METRICS_PATH, encoding="utf-8") as f:
-            return {"published": True, **json.load(f)}
+            data = {"published": True, **json.load(f)}
     except (OSError, ValueError):
         raise HTTPException(500, "Evaluation results could not be read.")
+    try:
+        with open(config.EXTERNAL_METRICS_PATH, encoding="utf-8") as f:
+            data["external"] = json.load(f)
+    except (OSError, ValueError):
+        data["external"] = None
+    return data
 
 
 @app.get("/api/health")

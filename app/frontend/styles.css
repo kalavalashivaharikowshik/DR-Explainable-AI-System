@@ -290,3 +290,7 @@ html { scroll-behavior: smooth; }
   .pipeline li:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -1rem; transform: translateX(50%); }
   .spec-grid { grid-template-columns: 1fr; }
 }
+
+.external { margin-top: 1.6rem; }
+.external-title { font-size: 1.05rem; margin: 0 0 .2rem; }
+.external .facts { margin-top: .6rem; margin-bottom: 1rem; }
