@@ -1,0 +1,8 @@
+{
+  "text": "Reference images: IDRiD (Porwal et al., 2018), CC BY 4.0",
+  "url": "https://idrid.grand-challenge.org/",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citation": "Porwal P, Pachade S, Kamble R, Kokare M, Deshmukh G, Sahasrabuddhe V, Meriaudeau F. Indian Diabetic Retinopathy Image Dataset (IDRiD). IEEE DataPort, 2018. doi:10.21227/H25W98",
+  "changes": "Black border cropped and resized to 512 px."
+}
