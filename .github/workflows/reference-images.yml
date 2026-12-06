@@ -1,8 +1,10 @@
 name: Build reference images
 
 # Downloads IDRiD (CC BY 4.0) and builds app/reference_images with
-# scripts/prepare_reference_images.py. The result is uploaded as an artifact
-# to review and commit. Actions -> Build reference images -> Run workflow.
+# scripts/prepare_reference_images.py. The result is uploaded as an artifact and
+# pushed to the temporary branch "reference-images-build" for review; copy it to
+# main with:  git checkout origin/reference-images-build -- app/reference_images
+# Actions -> Build reference images -> Run workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +12,9 @@ on:
         description: Images per grade
         default: "4"
         required: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,3 +34,11 @@ jobs:
           name: reference-images
           path: app/reference_images
           retention-days: 7
+      - name: Push to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B reference-images-build
+          git add app/reference_images
+          git commit -m "Build reference images from IDRiD (CC BY 4.0)"
+          git push -f origin reference-images-build
