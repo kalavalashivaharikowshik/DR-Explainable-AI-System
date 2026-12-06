@@ -1,0 +1,21 @@
+name: External validation (IDRiD)
+
+# Evaluates the served ONNX model on all 516 IDRiD images (different clinic and
+# camera, CC BY 4.0). Actions -> External validation (IDRiD) -> Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt datasets
+      - run: python scripts/external_validation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-validation-idrid
+          path: external_validation_idrid.json
