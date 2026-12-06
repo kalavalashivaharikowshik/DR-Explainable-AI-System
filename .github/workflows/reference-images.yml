@@ -1,0 +1,31 @@
+name: Build reference images
+
+# Downloads IDRiD (CC BY 4.0) and builds app/reference_images with
+# scripts/prepare_reference_images.py. The result is uploaded as an artifact
+# to review and commit. Actions -> Build reference images -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      per_grade:
+        description: Images per grade
+        default: "4"
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install datasets opencv-python-headless numpy pillow
+      - name: Download IDRiD from Hugging Face
+        run: python scripts/idrid_from_huggingface.py --out idrid_raw
+      - name: Build reference library
+        run: python scripts/prepare_reference_images.py --idrid idrid_raw --per-grade "${{ github.event.inputs.per_grade }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-images
+          path: app/reference_images
+          retention-days: 7
