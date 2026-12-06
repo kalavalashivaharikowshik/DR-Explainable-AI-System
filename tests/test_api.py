@@ -147,3 +147,22 @@ def test_rejects_decompression_bomb_and_downscales_large_images():
     big[1000:3000, 1000:4000] = 120
     ok, enc = cv2.imencode(".jpg", big)
     assert max(decode_image(enc.tobytes()).shape[:2]) == 3072
+
+
+def test_about_page_and_metrics(client, tmp_path, monkeypatch):
+    import json
+
+    from src.config import config
+
+    r = client.get("/about")
+    assert r.status_code == 200 and "The grading scale" in r.text
+    assert client.get("/static/about.js").status_code == 200
+
+    monkeypatch.setattr(config, "METRICS_PATH", str(tmp_path / "missing.json"))
+    assert client.get("/api/metrics").json() == {"published": False}
+
+    path = tmp_path / "metrics.json"
+    path.write_text(json.dumps({"accuracy": 0.8, "qwk": 0.85}))
+    monkeypatch.setattr(config, "METRICS_PATH", str(path))
+    data = client.get("/api/metrics").json()
+    assert data["published"] is True and data["qwk"] == 0.85

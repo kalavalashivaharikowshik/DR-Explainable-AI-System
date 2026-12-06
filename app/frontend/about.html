@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · DR Explainable AI System</title>
+<meta name="description" content="How the DR Explainable AI System grades diabetic retinopathy and explains its decisions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230ea5e9'/><circle cx='50' cy='50' r='18' fill='%230f172a'/></svg>">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="about-page">
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>DR Explainable AI</h1>
+      <p>Diabetic retinopathy screening with transparent reasoning</p>
+    </div>
+  </a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="/">Analyzer</a>
+    <a class="nav-link" href="/about" aria-current="page">About</a>
+  </nav>
+</header>
+
+<main class="about">
+
+  <!-- ============ HERO ============ -->
+  <section class="about-hero">
+    <p class="eyebrow">About the project</p>
+    <h2>An AI second reader for diabetic retinopathy, built to explain itself</h2>
+    <p class="lead">Upload a retinal fundus photograph and the system grades diabetic retinopathy on the
+      international five-level scale. It then shows <em>why</em>: where the network looked, whether that
+      matches visible lesions, which parts of the retina mattered and whether the photo is good enough to trust.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="/">Try the analyzer</a>
+      <a class="btn" href="https://github.com/kalavalashivaharikowshik/DR-Explainable-AI-System" target="_blank" rel="noopener">View source on GitHub</a>
+    </div>
+    <ul class="facts" aria-label="Key facts">
+      <li><b>5</b><span>severity grades</span></li>
+      <li><b>B3</b><span>EfficientNet backbone</span></li>
+      <li><b>8</b><span>visual explanations</span></li>
+      <li><b>AES-256</b><span>encrypted PDF report</span></li>
+    </ul>
+  </section>
+
+  <nav class="toc panel" aria-label="On this page">
+    <a href="#problem">Problem</a>
+    <a href="#pipeline">How it works</a>
+    <a href="#grades">Grading scale</a>
+    <a href="#model">Model</a>
+    <a href="#results" hidden>Results</a>
+    <a href="#explanations">Explanations</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#limitations">Limitations</a>
+  </nav>
+
+  <!-- ============ PROBLEM ============ -->
+  <section id="problem" class="about-section">
+    <h2>The problem</h2>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Why diabetic retinopathy matters</h3>
+        <p>Diabetic retinopathy (DR) is damage to the blood vessels of the retina caused by long-term high blood sugar.
+          It is a leading cause of preventable vision loss in working-age adults. Early stages have no symptoms,
+          so people with diabetes need regular eye screening. Caught early, treatment can prevent most severe vision loss.</p>
+      </div>
+      <div class="panel">
+        <h3>Why explainability matters</h3>
+        <p>There are far more people to screen than eye specialists to read their photos, and AI can help
+          prioritise who needs to be seen first. But a bare prediction is hard to trust in medicine. This
+          project pairs the classifier with several independent explanations, so a reviewer can check
+          whether the model's reasoning is plausible before acting on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section id="pipeline" class="about-section">
+    <h2>How it works</h2>
+    <ol class="pipeline">
+      <li class="panel">
+        <span class="step-no">1</span>
+        <h3>Upload</h3>
+        <p>A colour fundus photograph (JPG, PNG, BMP or TIFF), or an already preprocessed image.</p>
+      </li>
+      <li class="panel">
+        <span class="step-no">2</span>
+        <h3>Preprocess</h3>
+        <p>Crop the black border, enhance contrast with CLAHE and apply Ben Graham filtering. These are
+          exactly the steps used to build the training set.</p>
+      </li>
+      <li class="panel">
+        <span class="step-no">3</span>
+        <h3>Classify</h3>
+        <p>EfficientNet-B3 predicts the probability of each of the five grades from a 300 × 300 image.</p>
+      </li>
+      <li class="panel">
+        <span class="step-no">4</span>
+        <h3>Explain</h3>
+        <p>One Grad-CAM pass gives the attention map. Lesion candidates, retinal zones, attention spread
+          and image quality are all computed from it.</p>
+      </li>
+      <li class="panel">
+        <span class="step-no">5</span>
+        <h3>Report</h3>
+        <p>An AES-256 encrypted PDF with every result, ready to download or email to a doctor.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ GRADES ============ -->
+  <section id="grades" class="about-section">
+    <h2>The grading scale</h2>
+    <p class="muted">The model predicts the five levels of the International Clinical Diabetic Retinopathy
+      Severity Scale.</p>
+    <div class="table-wrap panel">
+      <table class="grade-table">
+        <thead><tr><th>Grade</th><th>What a clinician sees</th><th>Typical action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="dot" style="background:var(--g0)"></span>No DR</td><td>No abnormalities</td><td>Routine screening</td></tr>
+          <tr><td><span class="dot" style="background:var(--g1)"></span>Mild</td><td>Microaneurysms only</td><td>Re-screen sooner</td></tr>
+          <tr><td><span class="dot" style="background:var(--g2)"></span>Moderate</td><td>More than microaneurysms (haemorrhages, exudates) but less than severe</td><td>Refer to an eye specialist</td></tr>
+          <tr><td><span class="dot" style="background:var(--g3)"></span>Severe</td><td>Many haemorrhages in all four quadrants, venous beading or IRMA, with no new vessels</td><td>Urgent referral</td></tr>
+          <tr><td><span class="dot" style="background:var(--g4)"></span>Proliferative</td><td>New abnormal vessels (neovascularisation) or vitreous / pre-retinal haemorrhage</td><td>Urgent treatment</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ MODEL ============ -->
+  <section id="model" class="about-section">
+    <h2>The model</h2>
+    <div class="spec-grid">
+      <div class="panel">
+        <h3>Architecture</h3>
+        <ul class="plain">
+          <li><b>Backbone:</b> EfficientNet-B3, initialised from ImageNet</li>
+          <li><b>Head:</b> dropout 0.5 → linear layer, 5 outputs</li>
+          <li><b>Input:</b> 300 × 300 RGB, ImageNet normalisation</li>
+          <li><b>Explanation layer:</b> last convolutional block (1536 channels)</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Data &amp; training</h3>
+        <ul class="plain">
+          <li><b>Data:</b> a unified dataset built from APTOS 2019, EyePACS and Messidor images</li>
+          <li><b>Splits:</b> separate train, validation and test folders</li>
+          <li><b>Augmentation:</b> horizontal flip, ±15° rotation, random resized crop (90–100 %)</li>
+          <li><b>Loss:</b> cross-entropy. The current training script also adds class weights and keeps the
+            checkpoint with the best quadratic weighted kappa.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Serving</h3>
+        <ul class="plain">
+          <li><b>Engine:</b> ONNX Runtime, so the server needs no PyTorch</li>
+          <li><b>Grad-CAM:</b> computed exactly from the exported feature map and classifier weights.
+            It is tested to match PyTorch.</li>
+          <li><b>Footprint:</b> about 350 MB of RAM, so it runs on free hosting</li>
+          <li><b>Backend:</b> FastAPI · <b>Frontend:</b> plain HTML, CSS and JavaScript</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="about-section" hidden>
+    <h2>Results on the test set</h2>
+    <div id="resultsBody">
+    </div>
+  </section>
+
+  <!-- ============ EXPLANATIONS ============ -->
+  <section id="explanations" class="about-section">
+    <h2>The eight visual explanations</h2>
+    <div class="explain-grid">
+      <article class="panel">
+        <h3>Input retina</h3>
+        <p>The uploaded photo with the black border cropped away. Every overlay is drawn on this image.</p>
+      </article>
+      <article class="panel">
+        <h3>Grad-CAM attention</h3>
+        <p>Regions that pushed the model towards its predicted grade.</p>
+        <p class="legend-row"><span class="legend" style="background:#ef4444"></span>strong
+          <span class="legend" style="background:#facc15"></span>moderate
+          <span class="legend" style="background:#3b82f6"></span>little</p>
+      </article>
+      <article class="panel">
+        <h3>Layered evidence map</h3>
+        <p>Attention plus lesion candidates found by image processing. The optic disc is located and excluded.</p>
+        <p class="legend-row"><span class="legend" style="background:#facc15"></span>bright (exudate-like)
+          <span class="legend" style="background:#ff4d4d"></span>dark (haemorrhage-like)</p>
+      </article>
+      <article class="panel">
+        <h3>Focus consistency</h3>
+        <p>Share of the model's strongest attention that falls on lesion candidates: High (&gt; 40 %),
+          Partial (15–40 %) or Low.</p>
+        <p class="legend-row"><span class="legend" style="background:#22c55e"></span>agreement
+          <span class="legend" style="background:#0090ff"></span>attention only
+          <span class="legend" style="background:#ffc800"></span>lesion only</p>
+      </article>
+      <article class="panel">
+        <h3>Attention spread</h3>
+        <p>Contours at 25, 50 and 75 % of peak attention, and how much of the retina holds half the
+          attention: focused, moderate or diffuse.</p>
+      </article>
+      <article class="panel">
+        <h3>Region importance</h3>
+        <p>Attention in the central (macula), mid and peripheral zones, scaled to the size of the retina.</p>
+      </article>
+      <article class="panel">
+        <h3>Pseudo-3D layered view</h3>
+        <p>Vessels, lesions and attention stacked, with attention drawn as a shaded relief where higher
+          hills mean stronger influence.</p>
+      </article>
+      <article class="panel">
+        <h3>Image quality</h3>
+        <p>Blurred, over-exposed and under-exposed areas, plus a 0–100 score. If quality is poor, retake
+          the photo before trusting the grade.</p>
+        <p class="legend-row"><span class="legend" style="background:#808080"></span>blur
+          <span class="legend" style="background:#facc15"></span>glare
+          <span class="legend" style="background:#0050c8"></span>dark</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section id="privacy" class="about-section">
+    <h2>Security &amp; privacy</h2>
+    <div class="panel">
+      <ul class="checks">
+        <li>Uploaded images are processed in memory. The original file is never saved.</li>
+        <li>Each analysis gets a random, unguessable ID, and results are deleted automatically after a few hours.</li>
+        <li>Reports are AES-256 encrypted. The password is shown only to you and is never stored or emailed.</li>
+        <li>The email feature only sends the report the server generated, to a validated address, with a rate limit.</li>
+        <li>Email credentials are kept in hosting secrets, never in the code.</li>
+        <li>This public demo has no login, so please do not upload images that identify a patient.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ LIMITATIONS ============ -->
+  <section id="limitations" class="about-section">
+    <h2>Limitations</h2>
+    <div class="panel">
+      <ul class="plain">
+        <li>Lesion markers come from classical image processing, not a trained lesion-segmentation
+          model. Faint lesions can be missed and reflections flagged.</li>
+        <li>Retinal zones assume a macula-centred photograph, the standard screening view.</li>
+        <li>Grad-CAM works at the network's 10 × 10 feature resolution, so attention maps are coarse.</li>
+        <li>The model has not been clinically validated and is not a medical device.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ AUTHOR ============ -->
+  <section class="about-section">
+    <div class="panel author">
+      <div>
+        <p class="eyebrow">Built by</p>
+        <h2>Kowshik</h2>
+        <p class="muted">AI / Computer Vision research project</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="https://github.com/kalavalashivaharikowshik" target="_blank" rel="noopener">GitHub profile</a>
+        <a class="btn primary" href="/">Analyze a retina</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="disclaimer">
+    ⚠ Research use only. This AI system supports, and does not replace, diagnosis by a qualified
+    ophthalmologist.
+  </footer>
+</main>
+
+<script src="/static/about.js"></script>
+</body>
+</html>

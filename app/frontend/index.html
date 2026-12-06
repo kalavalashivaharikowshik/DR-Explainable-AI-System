@@ -11,16 +11,17 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
+  <a class="brand" href="/">
     <span class="logo" aria-hidden="true"></span>
     <div>
       <h1>DR Explainable AI</h1>
       <p>Diabetic retinopathy screening with transparent reasoning</p>
     </div>
-  </div>
-  <nav>
+  </a>
+  <nav aria-label="Main">
     <span id="modelStatus" class="status-pill" aria-live="polite">Checking model…</span>
-    <button class="ghost" type="button" data-open="workflowDialog">How it works</button>
+    <a class="nav-link" href="/" aria-current="page">Analyzer</a>
+    <a class="nav-link" href="/about">About</a>
   </nav>
 </header>
 
@@ -73,6 +74,7 @@
         <li><b>Explain</b> Grad-CAM and seven complementary visual explanations</li>
         <li><b>Report</b> AES-256 encrypted PDF to download or email</li>
       </ol>
+      <p class="muted small">Want the details? Read <a href="/about">about the model, results and methods</a>.</p>
     </div>
 
     <div id="loading" class="panel loading" hidden>
@@ -150,19 +152,6 @@
 </main>
 
 <!-- ============ DIALOGS ============ -->
-<dialog id="workflowDialog" class="dialog">
-  <h2>How the system works</h2>
-  <ol class="steps">
-    <li><b>Upload</b> a colour fundus photograph (or an already preprocessed one).</li>
-    <li><b>Preprocessing</b> crops the black border, enhances contrast (CLAHE) and applies Ben Graham
-      filtering, the same steps used to build the training set.</li>
-    <li><b>EfficientNet-B3</b>, trained on APTOS, EyePACS and Messidor images, predicts one of five grades.</li>
-    <li><b>Explainability</b>: Grad-CAM attention is compared with lesion candidates, retinal zones and image
-      quality so a clinician can judge whether the reasoning is plausible.</li>
-    <li><b>Report</b>: an encrypted PDF can be downloaded or emailed. Results are deleted automatically.</li>
-  </ol>
-  <form method="dialog"><button class="primary">Close</button></form>
-</dialog>
 
 <dialog id="infoDialog" class="dialog">
   <h2 id="infoTitle"></h2>

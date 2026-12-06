@@ -27,6 +27,8 @@ def _env_path(name: str, default: str) -> str:
 # ------------------------------------------------------------------
 MODEL_PATH = _env_path("DR_MODEL_PATH", "models/trained/best_model.pth")
 ONNX_MODEL_PATH = _env_path("DR_ONNX_MODEL_PATH", "models/trained/best_model.onnx")
+# written by src/models/classification/evaluate.py, displayed on the About page
+METRICS_PATH = _env_path("DR_METRICS_PATH", "models/trained/metrics.json")
 MODEL_NAME = "EfficientNet-B3"
 CLASS_NAMES = ["No DR", "Mild", "Moderate", "Severe", "Proliferative"]
 NUM_CLASSES = len(CLASS_NAMES)

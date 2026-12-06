@@ -165,6 +165,7 @@ python -m src.preprocessing.run_preprocessing --input dr_unified_v2 --output dat
 python -m src.models.classification.train --epochs 30
 
 # 3. evaluate on the test split (confusion matrix, per-class report, QWK)
+#    also saves models/trained/metrics.json, which the website's About page displays
 python -m src.models.classification.evaluate
 
 # 4. export the light-weight serving model (best_model.onnx + classifier head)
@@ -177,7 +178,7 @@ python scripts/export_onnx.py
 DR-Explainable-AI-System
 ├── app
 │   ├── backend/main.py            FastAPI app and API routes
-│   └── frontend/                  index.html, styles.css, app.js
+│   └── frontend/                  analyzer (index.html, app.js), about.html, styles.css
 ├── src
 │   ├── config/                    settings (env vars) and paths
 │   ├── preprocessing/             crop, CLAHE, Ben Graham, shared prepare_image()
@@ -210,6 +211,7 @@ Interactive docs are at `/docs` when the server is running.
 | `GET` | `/api/reports/{id}/report.pdf` | Encrypted PDF (`?download=true` to download) |
 | `POST` | `/api/reports/{id}/email` | `{"email": "..."}` sends the report (if SMTP is configured) |
 | `GET` | `/api/reference/{grade}` | Reference images for a grade |
+| `GET` | `/api/metrics` | Published test-set results (from `evaluate.py`) |
 | `GET` | `/api/config`, `/api/health` | Frontend settings, model status |
 
 ## 🔐 Security & privacy

@@ -3,6 +3,7 @@
 Run locally:   uvicorn app.backend.main:app --reload
 """
 
+import json
 import os
 import threading
 import time
@@ -52,6 +53,23 @@ app.mount("/static", StaticFiles(directory=config.FRONTEND_DIR), name="static")
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(os.path.join(config.FRONTEND_DIR, "index.html"))
+
+
+@app.get("/about", include_in_schema=False)
+def about():
+    return FileResponse(os.path.join(config.FRONTEND_DIR, "about.html"))
+
+
+@app.get("/api/metrics")
+def metrics():
+    """Test-set results saved by evaluate.py ({"published": false} until the model has been evaluated)."""
+    if not os.path.isfile(config.METRICS_PATH):
+        return {"published": False}
+    try:
+        with open(config.METRICS_PATH, encoding="utf-8") as f:
+            return {"published": True, **json.load(f)}
+    except (OSError, ValueError):
+        raise HTTPException(500, "Evaluation results could not be read.")
 
 
 @app.get("/api/health")
